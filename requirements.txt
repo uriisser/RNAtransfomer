@@ -1,0 +1,8 @@
+# Core (required to run the synthetic pipeline end-to-end)
+torch>=2.0
+numpy>=1.23
+
+# Optional: only needed for loading real scRNA-seq data (.h5ad from GEO / CZ CELLxGENE)
+# Install with:  pip install "anndata>=0.9" "scanpy>=1.9"
+# anndata>=0.9
+# scanpy>=1.9

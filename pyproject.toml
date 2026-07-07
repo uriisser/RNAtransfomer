@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rna-transformer"
+version = "0.1.0"
+description = "A from-scratch transformer for scRNA-seq perturbation prediction"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["torch>=2.0", "numpy>=1.23"]
+
+[project.optional-dependencies]
+data = ["anndata>=0.9", "scanpy>=1.9"]  # for loading real .h5ad Perturb-seq data
+dev = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["rna_transformer"]
