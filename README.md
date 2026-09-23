@@ -46,12 +46,40 @@ predicts the perturbed profile (as a delta from control by default).
 | GRN simulator + real-data loader | [data.py](rna_transformer/data.py) | synthetic + `.h5ad` |
 | Training / evaluation | [train.py](rna_transformer/train.py) | loop, metrics, CLI |
 
+### Project layout
+
+```
+RNAtransformer/
+├── rna_transformer/
+│   ├── __init__.py       # public API
+│   ├── attention.py      # scaled dot-product + multi-head attention
+│   ├── transformer.py    # encoder layers and stack
+│   ├── tokenizer.py      # gene vocabulary, expression binning
+│   ├── model.py          # PerturbationTransformer + ModelConfig
+│   ├── data.py           # GRN simulator, datasets, .h5ad loader
+│   └── train.py          # training loop, evaluation, CLI entry point
+├── tests/
+│   └── test_pipeline.py  # unit + end-to-end smoke tests
+├── pyproject.toml
+└── requirements.txt
+```
+
 ## Install
+
+Requires Python 3.9+ and PyTorch 2.0+. A CUDA GPU is used automatically if
+available, but the synthetic demo also runs on CPU.
 
 ```bash
 pip install -r requirements.txt          # torch + numpy is all you need for the demo
 # optional, for real data:
 pip install anndata scanpy
+```
+
+Or install the package itself (editable), with optional extras:
+
+```bash
+pip install -e .                 # core
+pip install -e ".[data,dev]"     # + anndata/scanpy for .h5ad, + pytest
 ```
 
 ## Quickstart (no downloads)
@@ -75,8 +103,23 @@ Best on held-out perturbations:
 perturbation effect (perturbed − control) — the standard Perturb-seq metric.
 Beating the no-change baseline on *unseen* knockouts is the thing that matters.
 
-Useful flags: `--n-genes`, `--n-layers`, `--d-model`, `--holdout-frac`,
-`--expr-encoder {continuous,binned}`, `--device`.
+### Command-line options
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--n-genes` | 200 | genes in the simulated panel (sequence length) |
+| `--n-train` | 4000 | training (control, perturbed) pairs |
+| `--n-val` | 800 | validation pairs, drawn only from held-out perturbations |
+| `--holdout-frac` | 0.2 | fraction of gene perturbations never seen in training |
+| `--epochs` | 15 | training epochs |
+| `--batch-size` | 64 | minibatch size |
+| `--lr` | 1e-3 | AdamW learning rate |
+| `--d-model` | 128 | token embedding width |
+| `--n-heads` | 8 | attention heads per layer |
+| `--n-layers` | 4 | encoder layers |
+| `--expr-encoder` | `continuous` | `continuous` (MLP on the value) or `binned` (scGPT-style bins) |
+| `--seed` | 0 | random seed |
+| `--device` | `cuda` if available, else `cpu` | torch device |
 
 ## Using real data (GEO / CZ CELLxGENE)
 
